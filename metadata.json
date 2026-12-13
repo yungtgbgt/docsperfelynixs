@@ -1,0 +1,8 @@
+{
+  "name": "perfelyniX's",
+  "description": "perfelyniX's by ynlinix's — autonomous AI agent workspace, Bot Mode orchestration, persistent Lontar memory, scheduled routines, and cloud portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

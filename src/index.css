@@ -1,0 +1,1097 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-marketing-theme="dark"], [data-marketing-theme="dark"] *, .dark, .dark *));
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("/sites/hermesagent/fonts/MonaSans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url("/sites/hermesagent/fonts/Oswald-latin.woff2") format("woff2");
+}
+
+:root {
+  /* Majapahit Gula Kelapa palette: royal maroon, warm ivory limestone & burnished brass */
+  --mj-maroon: #B85635;
+  --mj-crimson: #D97757;
+  --mj-maroon-deep: #863B22;
+  --mj-maroon-dark: #592818;
+  --mj-maroon-void: #2E1C16;
+  --mj-gold: #E39476;
+  --mj-ember: #D97757;
+  --mj-ivory: #FAF9F5;
+  --mj-paper: #FAF9F5;
+  --mj-ink: #141413;
+  --mj-muted: #6E6B63;
+
+  --hermes-primary: var(--mj-maroon);
+  --hermes-white: var(--mj-ivory);
+  --hermes-paper: var(--mj-paper);
+
+  --hw-bg: var(--mj-maroon);
+  --hw-fg: var(--mj-ivory);
+  --hw-accent: var(--mj-gold);
+  --hw-teams-ink: var(--mj-ink);
+  --hw-teams-stroke: var(--mj-ember);
+  --hw-teams-col: 1080px;
+  --hw-teams-pad-x: max(20px, min(5.5vw, 80px));
+  --hw-teams-plate-h: 340px;
+  --hw-frame: 5px;
+  --hw-noise-tile: 256px;
+  --hw-noise-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.91 1 1 1 0 -1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --font-heading: "Oswald", sans-serif;
+  --font-body: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Mona Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --marketing-dark-paper: #1D1D1B;
+  --marketing-dark-back: #262624;
+  --marketing-dark-terminal: #191917;
+  --marketing-dark-text: #E8E6DC;
+  --marketing-dark-heading: #FAF9F5;
+  --marketing-dark-white: #FAF9F5;
+  --marketing-dark-link: #E39476;
+  --marketing-dark-gold: #E6A084;
+}
+
+html[data-marketing-theme="dark"] {
+  --hermes-primary: var(--marketing-dark-paper);
+  --hermes-paper: var(--marketing-dark-back);
+  --hw-bg: var(--marketing-dark-paper);
+  --hw-fg: var(--marketing-dark-white);
+  --hw-teams-ink: var(--marketing-dark-text);
+  --hw-teams-stroke: #C15F3C;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-body);
+  background: var(--hw-bg);
+  color: var(--hw-teams-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 119, 87, 0.58) transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-body);
+  background: var(--hw-bg);
+  color: var(--hw-teams-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-marketing-theme="dark"] {
+  scrollbar-color: rgba(217, 119, 87, 0.42) transparent;
+}
+
+::selection {
+  background: rgba(217, 119, 87, 0.34);
+  color: inherit;
+}
+
+/* Bespoke hairline scrollbar — seamless track, rounded maroon-crimson thumb glowing gold on hover */
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(217, 119, 87, 0.55), rgba(184, 86, 53, 0.72));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #D97757, #E39476);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+html[data-marketing-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(217, 119, 87, 0.36), rgba(217, 119, 87, 0.62));
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+html[data-marketing-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(227, 148, 118, 0.78), rgba(217, 119, 87, 0.85));
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+/* Even slimmer recessed scroll rail for sidebars, chat panes & drawers */
+.mj-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 86, 53, 0.26) transparent;
+}
+
+.mj-scroll:hover {
+  scrollbar-color: rgba(217, 119, 87, 0.52) transparent;
+}
+
+.mj-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.mj-scroll::-webkit-scrollbar-thumb {
+  background: rgba(184, 86, 53, 0.22);
+  border: 1px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+
+.mj-scroll:hover::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(217, 119, 87, 0.58), rgba(217, 119, 87, 0.68));
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+html[data-marketing-theme="dark"] .mj-scroll {
+  scrollbar-color: rgba(217, 119, 87, 0.2) transparent;
+}
+
+html[data-marketing-theme="dark"] .mj-scroll:hover {
+  scrollbar-color: rgba(217, 119, 87, 0.48) transparent;
+}
+
+html[data-marketing-theme="dark"] .mj-scroll::-webkit-scrollbar-thumb {
+  background: rgba(217, 119, 87, 0.2);
+}
+
+html[data-marketing-theme="dark"] .mj-scroll:hover::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(227, 148, 118, 0.62), rgba(217, 119, 87, 0.65));
+}
+
+.mj-scroll-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mj-scroll-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Seamless dark obsidian hairline scrollbar strictly inside ynlinix's Portal */
+.portal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 230, 220, 0.2) transparent;
+}
+
+.portal-scroll:hover {
+  scrollbar-color: rgba(217, 119, 87, 0.5) transparent;
+}
+
+.portal-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.portal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.portal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(232, 230, 220, 0.2);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+.portal-scroll:hover::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(217, 119, 87, 0.65), rgba(217, 119, 87, 0.78));
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.mj-glass-panel {
+  background: color-mix(in srgb, #FAF9F5 90%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+html[data-marketing-theme="dark"] .mj-glass-panel {
+  background: color-mix(in srgb, #222220 90%, transparent);
+}
+
+img,
+svg {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* =========================================================
+   1. Ambient Luminous Viewport Perimeter Frame (Maroon & Gold)
+   ========================================================= */
+.hw-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: var(--hw-frame) solid var(--hw-bg);
+  pointer-events: none;
+  transition: border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hw-frame-ambient {
+  position: absolute;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0.44;
+  overflow: clip;
+  animation: 42s ease-in-out infinite hw-frame-bloom;
+}
+
+.hw-frame-ambient::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(
+    160deg,
+    transparent 0%,
+    var(--mj-gold) 15%,
+    var(--mj-ember) 20%,
+    var(--mj-maroon) 25%,
+    transparent 35% 40%,
+    var(--mj-ivory) 55%,
+    var(--mj-gold) 60%,
+    var(--mj-maroon) 65%,
+    transparent 75% 80%,
+    var(--mj-gold) 95%,
+    var(--mj-ember) 100%
+  );
+  animation: 14s linear infinite alternate hw-frame-arc;
+}
+
+.hw-frame-ambient.top,
+.hw-frame-ambient.bottom {
+  left: calc(-1 * var(--hw-frame));
+  right: calc(-1 * var(--hw-frame));
+  height: var(--hw-frame);
+}
+
+.hw-frame-ambient.top {
+  top: calc(-1 * var(--hw-frame));
+}
+
+.hw-frame-ambient.bottom {
+  bottom: calc(-1 * var(--hw-frame));
+}
+
+.hw-frame-ambient.left,
+.hw-frame-ambient.right {
+  width: var(--hw-frame);
+  top: 0;
+  bottom: 0;
+}
+
+.hw-frame-ambient.left {
+  left: calc(-1 * var(--hw-frame));
+}
+
+.hw-frame-ambient.right {
+  right: calc(-1 * var(--hw-frame));
+}
+
+.hw-frame-click,
+.hw-frame-scroll {
+  position: absolute;
+  inset: calc(-1 * var(--hw-frame));
+  padding: var(--hw-frame);
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-origin: content-box, border-box;
+  mask-origin: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.hw-frame-scroll {
+  background:
+    radial-gradient(ellipse 140px 260px at 0% var(--scroll-y, 10%), var(--mj-gold), transparent),
+    radial-gradient(ellipse 140px 260px at 100% var(--scroll-y, 10%), var(--mj-gold), transparent);
+  transition: opacity 0.6s ease-out;
+}
+
+.hw-frame-scroll.is-scrolling {
+  opacity: 0.85;
+  transition-duration: 0.14s;
+}
+
+.hw-frame-click {
+  background: radial-gradient(
+    ellipse 220px 220px at var(--cue-x, 50%) var(--cue-y, 0%),
+    var(--mj-gold),
+    transparent 100%
+  );
+}
+
+@keyframes hw-frame-arc {
+  0% {
+    transform: translate(-10%, -10%);
+  }
+  to {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes hw-frame-bloom {
+  0%,
+  68%,
+  92%,
+  to {
+    opacity: 0.36;
+  }
+  80% {
+    opacity: 0.85;
+  }
+}
+
+/* =========================================================
+   2. Luminous Diagonal Hover Borders (Buttons & Cards)
+   ========================================================= */
+@keyframes hermes-button-border {
+  0% {
+    transform: translate(-10%, -10%);
+  }
+  to {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes hermes-btn-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(230%) skewX(-20deg);
+  }
+}
+
+.hermes-button-hover-border {
+  --arc-tail: color-mix(in srgb, var(--mj-gold) 68%, transparent);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.22s ease;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-origin: content-box, border-box;
+  mask-origin: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.hermes-button-hover-border::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(
+    160deg,
+    transparent 0% 15%,
+    currentColor 20%,
+    var(--arc-tail) 25%,
+    transparent 35% 55%,
+    currentColor 60%,
+    var(--arc-tail) 65%,
+    transparent 75% 95%,
+    currentColor 100%
+  );
+  animation: 2.2s linear infinite paused hermes-button-border;
+}
+
+.hermes-button:hover .hermes-button-hover-border,
+.hermes-button:focus-visible .hermes-button-hover-border {
+  opacity: 1;
+}
+
+.hermes-button:hover .hermes-button-hover-border::before,
+.hermes-button:focus-visible .hermes-button-hover-border::before {
+  animation-play-state: running;
+}
+
+.hermes-btn-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(250, 249, 245, 0.28) 50%,
+    transparent 100%
+  );
+  width: 48%;
+  transition: opacity 0.18s ease;
+}
+
+.hermes-button:hover .hermes-btn-sheen {
+  opacity: 1;
+  animation: 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards hermes-btn-sweep;
+}
+
+/* Interactive arc hairline border for elevated cards */
+.hw-arc-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.hw-arc-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 12%,
+    var(--mj-maroon) 44%,
+    var(--mj-gold) 62%,
+    transparent 88%
+  );
+  background-size: 260% 260%;
+  transition: opacity 0.25s ease;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: 2.6s linear infinite paused hw-arc-stroke;
+}
+
+.hw-arc-card:hover {
+  transform: translateY(-2px);
+}
+
+.hw-arc-card:hover::after {
+  opacity: 0.88;
+  animation-play-state: running;
+}
+
+@keyframes hw-arc-stroke {
+  0% {
+    background-position: 15% 15%;
+  }
+  to {
+    background-position: 85% 85%;
+  }
+}
+
+/* Subtle Majapahit hairline divider */
+.mj-kawung-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 119, 87, 0.35) 20%,
+    rgba(250, 249, 245, 0.3) 50%,
+    rgba(217, 119, 87, 0.35) 80%,
+    transparent 100%
+  );
+}
+
+/* Reversed winged emblem mask tinted precisely via currentColor */
+.mj-wing-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-image: url("/sites/hermesagent/hermes-wing.svg");
+  mask-image: url("/sites/hermesagent/hermes-wing.svg");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  aspect-ratio: 39.1 / 78.5;
+}
+
+/* =========================================================
+   3. Typography & Nav Underlines
+   ========================================================= */
+.hw-mono {
+  font-family: var(--font-mono);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hw-gothic {
+  font-family: var(--font-heading);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 0.86;
+}
+
+.hw-display-heading {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hw-container {
+  width: 100%;
+  max-width: calc(var(--hw-teams-col) + 2 * var(--hw-teams-pad-x));
+  margin-inline: auto;
+  padding-inline: var(--hw-teams-pad-x);
+}
+
+.nw-nav-link {
+  position: relative;
+}
+
+.nw-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nw-nav-link:hover::after,
+.nw-nav-link[aria-expanded="true"]::after,
+.nw-nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* =========================================================
+   4. Scroll Parallax & Hero / Footer Physics
+   ========================================================= */
+.hw-parallax {
+  --py-img: 0px;
+  transform: translate3d(0, var(--py-img), 0) scale(1.26);
+  will-change: transform;
+}
+
+.hw-hero-parallax {
+  --hw-hero-lag: 0.35;
+  transform: translate3d(0, calc(var(--py-hero, 0px) * var(--hw-hero-lag)), 0);
+  will-change: transform;
+}
+
+.hw-hero-fade {
+  opacity: calc(1 - 0.56 * var(--hw-hero-progress, 0));
+  filter: blur(calc(7px * var(--hw-hero-progress, 0)));
+  will-change: opacity, filter;
+}
+
+.hw-app-depth {
+  perspective: 1600px;
+}
+
+.hw-app-frame {
+  transform: rotateX(var(--hw-app-tilt, 0deg)) scale(var(--hw-app-scale, 1));
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.hw-footer-reveal {
+  --hw-footer-opacity: 1;
+  --hw-footer-lift: 0px;
+  position: relative;
+  z-index: 10;
+}
+
+.hw-footer-soften {
+  filter: blur(calc(9px * (1 - var(--hw-footer-opacity, 1))));
+  opacity: calc(0.45 + 0.55 * var(--hw-footer-opacity, 1));
+  will-change: opacity, filter, transform;
+}
+
+.hw-footer-crest {
+  transform: translate3d(0, calc(24% + (1 - var(--hw-footer-opacity, 1)) * 44%), 0);
+  opacity: calc(var(--hw-footer-opacity, 1) * 0.96);
+  will-change: transform, opacity;
+}
+
+/* =========================================================
+   5. Hero Stage (Candi Gapura & Royal Maroon Atmosphere)
+   ========================================================= */
+.landing-stage {
+  --landing-stage-display: clamp(50px, 8.6vw, 116px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: var(--hermes-primary);
+  color: var(--hw-fg);
+  background-image:
+    radial-gradient(72% 52% at 50% 24%, rgba(217, 119, 87, 0.56) 0%, transparent 72%),
+    linear-gradient(
+      180deg,
+      rgba(92, 43, 27, 0.14) 0%,
+      rgba(123, 53, 30, 0.22) 48%,
+      rgba(92, 43, 27, 0.18) 100%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 1440px;
+  padding-top: 0;
+}
+
+.landing-stage-art {
+  position: absolute;
+  z-index: -1;
+  top: -48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(1424px, 100% + 12px);
+  aspect-ratio: 3 / 4;
+  mix-blend-mode: screen;
+  opacity: 0.34;
+  pointer-events: none;
+  user-select: none;
+  margin: 0;
+}
+
+.landing-stage-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: grayscale(1) sepia(0.24) contrast(1.06);
+}
+
+[data-hero-stage] > img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: grayscale(1) sepia(0.22) contrast(1.05);
+}
+
+.landing-stage-title {
+  font-family: var(--font-heading);
+  font-size: var(--landing-stage-display);
+  font-weight: 300;
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.landing-stage-app {
+  width: 100%;
+  margin: 44px 0 -11.5%;
+  container-type: inline-size;
+}
+
+@media (max-width: 767px) {
+  .landing-stage-app {
+    margin: 34px 0 -56px;
+  }
+}
+
+/* =========================================================
+   6. Halftone Editorial Copperplate Artwork Plates
+   ========================================================= */
+.landing-features {
+  background: var(--hermes-paper);
+  color: var(--hw-teams-ink);
+  padding-top: clamp(104px, 15.5vw, 210px);
+  padding-bottom: 84px;
+}
+
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 72px 36px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1080px) {
+  .landing-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .landing-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.landing-feature-art,
+.landing-portal-art {
+  pointer-events: none;
+  user-select: none;
+}
+
+.hw-teams-plate {
+  background-color: var(--mj-maroon);
+  background-image: radial-gradient(120% 95% at 50% 25%, rgba(217, 119, 87, 0.45), rgba(46, 28, 22, 0.35));
+  position: relative;
+  height: var(--hw-teams-plate-h);
+  width: 100%;
+  overflow: clip;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hw-noise {
+  isolation: isolate;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hw-teams-plate img,
+.hw-footer-soften .hw-noise img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hw-teams-plate .hw-noise > img,
+.hw-footer-soften .hw-noise > img {
+  filter: grayscale(1) sepia(0.28) contrast(1.08);
+}
+
+.hw-noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hw-noise-bg);
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-size: var(--hw-noise-tile) var(--hw-noise-tile);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.hw-vignette::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(115% 88% at 50% 42%, transparent 48%, rgba(20, 20, 19, 0.58) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-marketing-theme="dark"] .hw-teams-plate {
+  background-color: #7b351e;
+  filter: brightness(0.84) contrast(1.04);
+}
+
+html[data-marketing-theme="dark"] .hw-footer-soften .hw-noise > img {
+  filter: grayscale(1) sepia(0.26) brightness(0.6) contrast(1.08);
+}
+
+.landing-feature-art .hw-parallax,
+.landing-portal-art .hw-parallax {
+  translate: 0 clamp(var(--landing-drift-min, -42px), calc(var(--py-img, 0px) * 1.4), var(--landing-drift-max, 42px));
+}
+
+.landing-feature-art--connect {
+  --landing-drift-min: -32px;
+  --landing-drift-max: 26px;
+}
+
+.landing-feature-art--memory {
+  --landing-drift-min: -38px;
+  --landing-drift-max: 34px;
+}
+
+.landing-feature-art--automation {
+  --landing-drift-min: -30px;
+  --landing-drift-max: 22px;
+}
+
+.landing-feature-art--delegate {
+  --landing-drift-min: -36px;
+  --landing-drift-max: 36px;
+}
+
+.landing-feature-art--search {
+  --landing-drift-min: -40px;
+  --landing-drift-max: 30px;
+}
+
+.landing-feature-art--sandbox {
+  --landing-drift-min: -36px;
+  --landing-drift-max: 34px;
+}
+
+/* =========================================================
+   7. Portal & Interactive Surfaces Section
+   ========================================================= */
+.landing-portal {
+  background: var(--hermes-paper);
+  color: var(--hw-teams-ink);
+  padding-block: 56px 88px;
+}
+
+html[data-marketing-theme="dark"] .landing-portal,
+html[data-marketing-theme="dark"] .landing-features {
+  background-color: var(--marketing-dark-back);
+  color: var(--marketing-dark-text);
+}
+
+html[data-marketing-theme="dark"] .landing-portal h2,
+html[data-marketing-theme="dark"] .landing-features h2,
+html[data-marketing-theme="dark"] .landing-features h3 {
+  color: var(--marketing-dark-heading);
+}
+
+.landing-surfaces {
+  background-color: var(--hermes-primary);
+  color: var(--hw-fg);
+  background-image: radial-gradient(60% 45% at 75% 22%, rgba(217, 119, 87, 0.34), transparent 72%);
+  padding-block: 88px 118px;
+  overflow: clip;
+}
+
+.landing-surfaces-grid {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  align-items: start;
+  gap: 36px;
+  margin-top: 44px;
+}
+
+@media (max-width: 1080px) {
+  .landing-surfaces-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hw-install-terminal-body {
+  background: color-mix(in srgb, var(--mj-maroon-void) 74%, var(--hermes-primary));
+  border: 1px solid rgba(250, 249, 245, 0.2);
+}
+
+/* =========================================================
+   8. Subtle Micro-Animations (Clouds, Cursor, Arrow)
+   ========================================================= */
+@keyframes cloud-drift-slow {
+  0%,
+  100% {
+    translate: 0px 0px;
+  }
+  50% {
+    translate: 28px -10px;
+  }
+}
+
+@keyframes cloud-drift-reverse {
+  0%,
+  100% {
+    translate: 0px 0px;
+  }
+  50% {
+    translate: -24px 12px;
+  }
+}
+
+@keyframes arrow-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-cloud-slow {
+  animation: 18s ease-in-out infinite cloud-drift-slow;
+}
+
+.animate-cloud-reverse {
+  animation: 22s ease-in-out infinite cloud-drift-reverse;
+}
+
+.animate-cloud-mid {
+  animation: 15s ease-in-out infinite cloud-drift-slow;
+  animation-delay: -5s;
+}
+
+.animate-arrow-nudge {
+  animation: 2.1s ease-in-out infinite arrow-nudge;
+}
+
+.animate-cursor-blink {
+  animation: 1s step-end infinite cursor-blink;
+}
+
+/* =========================================================
+   9. Corner Page-Fold Theme Toggle & Warm Gold Retuning Sweep
+   ========================================================= */
+.marketing-theme-fold {
+  position: fixed;
+  top: var(--hw-frame, 5px);
+  right: var(--hw-frame, 5px);
+  z-index: 105;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--mj-ivory);
+}
+
+.marketing-theme-fold svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.marketing-theme-fold-front {
+  opacity: 0.82;
+  transform-origin: 100% 0;
+}
+
+.marketing-theme-fold-back {
+  opacity: 0.28;
+  transform: rotate(180deg);
+  transform-origin: 50% 50%;
+}
+
+.marketing-theme-fold:hover .marketing-theme-fold-front {
+  opacity: 1;
+  transform: scale(1.28);
+}
+
+.marketing-theme-fold:hover .marketing-theme-fold-back {
+  opacity: 0.48;
+  transform: rotate(180deg) scale(1.16);
+}
+
+@keyframes theme-retune-sweep {
+  0% {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(100dvh);
+    opacity: 0;
+  }
+}
+
+.marketing-theme-signal {
+  position: fixed;
+  top: 0;
+  left: var(--hw-frame, 5px);
+  width: calc(100% - 2 * var(--hw-frame, 5px));
+  height: 28px;
+  z-index: 120;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      transparent,
+      rgba(217, 119, 87, 0.24) 28%,
+      rgba(250, 249, 245, 0.78) 50%,
+      rgba(217, 119, 87, 0.44) 64%,
+      transparent 100%
+    ),
+    repeating-linear-gradient(transparent 0 2px, rgba(250, 249, 245, 0.2) 2px 3px);
+  animation: 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards theme-retune-sweep;
+}
+
+/* Reduced-motion safeguard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hw-frame-ambient,
+  .hw-frame-ambient::before,
+  .animate-cloud-slow,
+  .animate-cloud-reverse,
+  .animate-cloud-mid,
+  .animate-arrow-nudge,
+  .animate-cursor-blink,
+  .hermes-button-hover-border::before,
+  .hw-arc-card::after {
+    animation: none !important;
+  }
+  .hw-parallax,
+  .hw-hero-parallax,
+  .hw-app-frame,
+  .hw-footer-crest {
+    transform: none !important;
+    translate: none !important;
+  }
+  .hw-hero-fade,
+  .hw-footer-soften {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}

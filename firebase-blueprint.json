@@ -1,0 +1,520 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated workspace profile and cloud instance preferences for a perfelyniX's by ynlinix's user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name shown inside the ynlinix's workspace."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified account email address (private PII, owner-only read)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional profile avatar URL from Google Auth."
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["Free", "Plus", "Super", "Ultra"],
+          "description": "Selected ynlinix's Portal plan tier."
+        },
+        "defaultModel": {
+          "type": "string",
+          "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
+          "description": "Default server-side AI model used for new agent runs."
+        },
+        "cloudRegion": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Preferred cloud container region city."
+        },
+        "cloudStatus": {
+          "type": "string",
+          "enum": ["running", "stopped"],
+          "description": "Power state of the user's hosted cloud workspace."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "One-time guard flag indicating initial starter records were loaded."
+        },
+        "totalMessages": {
+          "type": "integer",
+          "description": "Counter of messages sent in the workspace."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoUrl",
+        "plan",
+        "defaultModel",
+        "cloudRegion",
+        "cloudStatus",
+        "seeded",
+        "totalMessages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentProfile": {
+      "title": "AgentProfile",
+      "description": "Named autonomous AI agent profile configured in Bot Mode.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "systemPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["maroon", "gold", "obsidian", "ivory"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused"]
+        },
+        "channelCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "role",
+        "systemPrompt",
+        "model",
+        "accent",
+        "status",
+        "channelCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Conversation thread owned by a user and assigned to an agent.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "agentId",
+        "title",
+        "preview",
+        "pinned",
+        "model",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Immutable message turn stored under a user chat session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "model": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "traceSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionId",
+        "role",
+        "content",
+        "model",
+        "traceSummary",
+        "createdAt"
+      ]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "Persistent Lontar memory note or reusable procedural Markdown skill.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["memory", "skill"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "content",
+        "tag",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledRoutine": {
+      "title": "ScheduledRoutine",
+      "description": "Automated recurring instruction run by an assigned agent.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "cadence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["Web", "Telegram", "Discord", "Slack", "Email"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "lastRunSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "runCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "agentId",
+        "title",
+        "prompt",
+        "cadence",
+        "channel",
+        "enabled",
+        "lastRunSummary",
+        "runCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LibraryArtifact": {
+      "title": "LibraryArtifact",
+      "description": "Saved briefing, memo, report, or skill output stored in the user library.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Brief", "Report", "Skill Doc", "Memo"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "sourceAgent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "summary",
+        "content",
+        "sourceAgent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChannelConnection": {
+      "title": "ChannelConnection",
+      "description": "Messaging gateway connector settings owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["Telegram", "Discord", "Slack", "WhatsApp", "Email", "GitHub"]
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Read & Reply", "Alerts Only", "Draft Approval"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "provider",
+        "handle",
+        "connected",
+        "mode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only workspace profile containing PII and cloud settings."
+    },
+    "/users/{userId}/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentProfile" },
+      "description": "Named autonomous AI agents belonging to the user."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Persistent chat sessions owned by the user and bound to an agent."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Immutable chat messages under a user's session."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryEntry" },
+      "description": "Persistent Lontar memories and reusable procedural skills."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/ScheduledRoutine" },
+      "description": "Scheduled recurring autonomous routines."
+    },
+    "/users/{userId}/artifacts/{artifactId}": {
+      "schema": { "$ref": "#/entities/LibraryArtifact" },
+      "description": "Saved one-page briefs, reports, skill docs, and memos."
+    },
+    "/users/{userId}/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/ChannelConnection" },
+      "description": "Messaging gateway channel connector configurations."
+    }
+  }
+}

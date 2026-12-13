@@ -1,0 +1,428 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================
+    // Global Hardened Primitives
+    // =========================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidModel(m) {
+      return m in ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+    }
+
+    function hasUserDoc(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function hasUserDocOrBatch(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        || existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function hasAgentDocOrBatch(userId, agentId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/agents/$(agentId))
+        || existsAfter(/databases/$(database)/documents/users/$(userId)/agents/$(agentId));
+    }
+
+    function ownsSessionOrBatch(userId, sessionId) {
+      return (
+        exists(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId))
+        && get(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId)).data.ownerId == request.auth.uid
+      ) || (
+        existsAfter(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId))
+        && getAfter(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId)).data.ownerId == request.auth.uid
+      );
+    }
+
+    // =========================================================
+    // Entity Validation Blueprints (verbatim bounds from firebase-blueprint.json)
+    // =========================================================
+    function isValidUserProfile(data, userId) {
+      let keys = ['uid', 'displayName', 'email', 'photoUrl', 'plan', 'defaultModel', 'cloudRegion', 'cloudStatus', 'seeded', 'totalMessages', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isStr(data.displayName, 1, 80)
+        && isStr(data.email, 3, 160)
+        && isStr(data.photoUrl, 0, 500)
+        && data.plan in ['Free', 'Plus', 'Super', 'Ultra']
+        && isValidModel(data.defaultModel)
+        && isStr(data.cloudRegion, 2, 40)
+        && data.cloudStatus in ['running', 'stopped']
+        && data.seeded is bool
+        && data.totalMessages is int
+        && data.totalMessages >= 0
+        && data.totalMessages <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentProfile(data, userId) {
+      let keys = ['ownerId', 'name', 'role', 'systemPrompt', 'model', 'accent', 'status', 'channelCount', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isStr(data.name, 1, 60)
+        && isStr(data.role, 1, 80)
+        && isStr(data.systemPrompt, 1, 2000)
+        && isValidModel(data.model)
+        && data.accent in ['maroon', 'gold', 'obsidian', 'ivory']
+        && data.status in ['active', 'paused']
+        && data.channelCount is int
+        && data.channelCount >= 0
+        && data.channelCount <= 25
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data, userId) {
+      let keys = ['ownerId', 'agentId', 'title', 'preview', 'pinned', 'model', 'messageCount', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.agentId)
+        && isStr(data.title, 1, 120)
+        && isStr(data.preview, 0, 240)
+        && data.pinned is bool
+        && isValidModel(data.model)
+        && data.messageCount is int
+        && data.messageCount >= 0
+        && data.messageCount <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, sessionId) {
+      let keys = ['ownerId', 'sessionId', 'role', 'content', 'model', 'traceSummary', 'createdAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && data.role in ['user', 'assistant']
+        && isStr(data.content, 1, 16000)
+        && isStr(data.model, 0, 64)
+        && isStr(data.traceSummary, 0, 220)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMemoryEntry(data, userId) {
+      let keys = ['ownerId', 'kind', 'title', 'content', 'tag', 'pinned', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.kind in ['memory', 'skill']
+        && isStr(data.title, 1, 100)
+        && isStr(data.content, 1, 4000)
+        && isStr(data.tag, 1, 32)
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScheduledRoutine(data, userId) {
+      let keys = ['ownerId', 'agentId', 'title', 'prompt', 'cadence', 'channel', 'enabled', 'lastRunSummary', 'runCount', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.agentId)
+        && isStr(data.title, 1, 100)
+        && isStr(data.prompt, 1, 1500)
+        && isStr(data.cadence, 1, 60)
+        && data.channel in ['Web', 'Telegram', 'Discord', 'Slack', 'Email']
+        && data.enabled is bool
+        && isStr(data.lastRunSummary, 0, 600)
+        && data.runCount is int
+        && data.runCount >= 0
+        && data.runCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLibraryArtifact(data, userId) {
+      let keys = ['ownerId', 'title', 'category', 'summary', 'content', 'sourceAgent', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isStr(data.title, 1, 120)
+        && data.category in ['Brief', 'Report', 'Skill Doc', 'Memo']
+        && isStr(data.summary, 0, 300)
+        && isStr(data.content, 1, 16000)
+        && isStr(data.sourceAgent, 1, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChannelConnection(data, userId) {
+      let keys = ['ownerId', 'provider', 'handle', 'connected', 'mode', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.provider in ['Telegram', 'Discord', 'Slack', 'WhatsApp', 'Email', 'GitHub']
+        && isStr(data.handle, 0, 120)
+        && data.connected is bool
+        && data.mode in ['Read & Reply', 'Alerts Only', 'Draft Approval']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================
+    // Collection Match Blocks (Owner-Isolated)
+    // =========================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update workspace settings & cloud state
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'plan', 'defaultModel', 'cloudRegion', 'cloudStatus', 'updatedAt'])
+          // Action: Mark starter seed complete (one-way transition false -> true)
+          || (existing().seeded == false && incoming().seeded == true && incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedAt']))
+          // Action: Increment workspace message counter
+          || (incoming().totalMessages >= existing().totalMessages && incoming().diff(existing()).affectedKeys().hasOnly(['totalMessages', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /agents/{agentId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(agentId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(agentId)
+          && isValidAgentProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(agentId)
+          && isValidAgentProfile(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit agent configuration
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'systemPrompt', 'model', 'accent', 'channelCount', 'updatedAt'])
+            // Action: Toggle agent status
+            || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(agentId) && hasUserDoc(userId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidChatSession(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId)
+          && hasAgentDocOrBatch(userId, incoming().agentId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidChatSession(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Rename or pin session
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'pinned', 'updatedAt'])
+            // Action: Switch session model
+            || incoming().diff(existing()).affectedKeys().hasOnly(['model', 'updatedAt'])
+            // Action: Update session summary after sending a message
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'preview', 'messageCount', 'model', 'updatedAt'])
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sessionId) && hasUserDoc(userId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId) && isValidId(messageId) && ownsSessionOrBatch(userId, sessionId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.sessionId == sessionId;
+          allow create: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(sessionId)
+            && isValidId(messageId)
+            && isValidChatMessage(incoming(), userId, sessionId)
+            && incoming().createdAt == request.time
+            && ownsSessionOrBatch(userId, sessionId);
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sessionId) && isValidId(messageId) && hasUserDoc(userId);
+        }
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(memoryId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(memoryId)
+          && isValidMemoryEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(memoryId)
+          && isValidMemoryEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit memory or skill content
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'tag', 'kind', 'updatedAt'])
+            // Action: Pin or unpin entry
+            || incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(memoryId) && hasUserDoc(userId);
+      }
+
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(routineId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(routineId)
+          && isValidScheduledRoutine(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId)
+          && hasAgentDocOrBatch(userId, incoming().agentId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(routineId)
+          && isValidScheduledRoutine(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle enabled state
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt'])
+            // Action: Edit schedule definition (verify referenced agent exists)
+            || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'prompt', 'cadence', 'channel', 'agentId', 'updatedAt'])
+              && hasAgentDocOrBatch(userId, incoming().agentId)
+            )
+            // Action: Record latest execution result
+            || (incoming().runCount == existing().runCount + 1 && incoming().diff(existing()).affectedKeys().hasOnly(['lastRunSummary', 'runCount', 'updatedAt']))
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(routineId) && hasUserDoc(userId);
+      }
+
+      match /artifacts/{artifactId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(artifactId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(artifactId)
+          && isValidLibraryArtifact(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(artifactId)
+          && isValidLibraryArtifact(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Update library document
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'summary', 'content', 'updatedAt'])
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(artifactId) && hasUserDoc(userId);
+      }
+
+      match /channels/{channelId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(channelId) && hasUserDoc(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(channelId)
+          && isValidChannelConnection(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasUserDocOrBatch(userId);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(channelId)
+          && isValidChannelConnection(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().provider == existing().provider
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Configure or toggle channel connector
+            incoming().diff(existing()).affectedKeys().hasOnly(['handle', 'connected', 'mode', 'updatedAt'])
+          )
+          && hasUserDoc(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(channelId) && hasUserDoc(userId);
+      }
+    }
+  }
+}
